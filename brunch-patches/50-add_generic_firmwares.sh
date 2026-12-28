@@ -5,6 +5,7 @@ no_camera_config=0
 invert_camera_order=0
 for i in $(echo "$1" | sed 's#,# #g')
 do
+	if [ "$i" == "chromeos_flex_audio_config" ]; then chromeos_flex_audio_config=1; fi
 	if [ "$i" == "native_chromebook_image" ]; then native_chromebook_image=1; fi
 	if [ "$i" == "no_camera_config" ]; then no_camera_config=1; fi
 	if [ "$i" == "invert_camera_order" ]; then invert_camera_order=1; fi
@@ -28,6 +29,12 @@ tar zxf /rootc/packages/firmwares.tar.gz -C /roota/lib/firmware
 if [ ! "$?" -eq 0 ]; then ret=$((ret + (2 ** 1))); fi
 rm -rf /roota/usr/share/alsa/ucm2
 tar zxf /rootc/packages/alsa-ucm-conf.tar.gz -C /roota/usr/share/alsa
+if [ "$chromeos_flex_audio_config" -eq 1 ]; then
+rm -r /roota/usr/share/alsa/ucm2
+mv /roota/usr/share/alsa/ucm2-chromeos /roota/usr/share/alsa/ucm2
+else
+rm -r /roota/usr/share/alsa/ucm2-chromeos
+fi
 if [ ! "$?" -eq 0 ]; then ret=$((ret + (2 ** 2))); fi
 
 if [ "$no_camera_config" -eq 1 ]; then
